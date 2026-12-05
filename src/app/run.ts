@@ -1,4 +1,4 @@
-import { findRecords } from '../data/fences';
+import { findRecords, nameRecords } from '../data/fences';
 import { JiraClient, type Actor } from '../data/jira';
 import { enrichFromGraph, lookupCommitIssueIds } from '../data/twg';
 import { investigate, type DataSource } from '../engine/investigate';
@@ -22,7 +22,7 @@ export function createDataSource(jira: JiraClient, options: RunOptions): DataSou
     listProjectKeys: () => jira.listProjectKeys(),
     getIssue: (key, opts) => jira.getIssue(key, opts),
     searchIssues: (terms, opts) => jira.searchIssues(terms, opts),
-    getRecords: (q) => findRecords(q),
+    getRecords: async (q) => nameRecords(await findRecords(q), (id) => jira.getUser(id)),
     ...(withGraph && commitQueryKey
       ? {
           lookupCommits: async (shas: string[]) => {

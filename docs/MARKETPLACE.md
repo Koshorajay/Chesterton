@@ -37,7 +37,7 @@ Give Chesterton the `git blame` of the lines, or open a work item that proposes 
 Chesterton runs entirely on Atlassian Forge.
 
 - **What it reads:** Jira work items, links, comments and remote links, and Teamwork Graph objects (teams, pull requests, deployments, goals), always with the permissions of the person who asked, except for the `fence-check` label trigger, which reads as the app.
-- **What it stores:** rationale that people choose to record (the text, the related work item keys, file path or symbol, who recorded it, and when), plus the keys of demo work items an admin loads. All of it is stored in Forge storage on Atlassian's infrastructure.
+- **What it stores:** rationale that people choose to record (the text, the related work item keys, file path or symbol, the recorder's account ID, and when), plus the keys of demo work items an admin loads. All of it is stored in Forge storage on Atlassian's infrastructure.
 - **What it sends elsewhere:** nothing. Chesterton calls no external services and uses no third-party analytics.
 - **Comments:** reports posted as comments leave out work items that have a security level.
 - **Deletion:** admins can delete recorded rationale on the admin page. Uninstalling the app removes its Forge storage, as Forge does for every app.
@@ -48,4 +48,4 @@ Chesterton runs entirely on Atlassian Forge.
 - Data residency: Forge storage, Atlassian-hosted.
 - External egress: none.
 - Authentication: Atlassian identity. No separate accounts.
-- End-user data stored: display name and account ID of people who record a rationale.
+- End-user data stored: the account ID of people who record a rationale (no names; names are looked up live).

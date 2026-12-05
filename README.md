@@ -114,7 +114,7 @@ Requires Node.js 22.23.4+ or 24.22.1+ (the minimum for Forge CLI 16) and the [Fo
 
 ```bash
 npm install
-npm test            # 89 tests, including property-based tests and a real git-blame end-to-end test
+npm test            # 90 tests, including property-based tests and a real git-blame end-to-end test
 npm run typecheck
 ```
 

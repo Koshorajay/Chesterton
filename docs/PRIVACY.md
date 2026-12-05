@@ -1,6 +1,6 @@
 # Chesterton privacy policy
 
-Last updated: 5 December 2026
+Last updated: 5 December 2026 (stores account IDs only)
 
 Chesterton is a Forge app for Jira. It runs entirely on Atlassian's Forge platform.
 
@@ -10,7 +10,7 @@ Chesterton reads Jira work items, their links, comments and remote links, and Te
 
 ## What Chesterton stores
 
-- **Recorded rationale** that people choose to save: the text, the related work item keys, the file path or function name, and the Atlassian account ID and display name of the person who recorded it, with the date.
+- **Recorded rationale** that people choose to save: the text, the related work item keys, the file path or function name, and the Atlassian account ID of the person who recorded it, with the date. Chesterton stores no names: it looks the recorder's current name up from Jira each time a record is shown.
 - **Demo state**, when a site admin loads the demo story: the keys of the demo work items and the account ID of that admin.
 
 All of it is stored in Forge storage, on Atlassian's infrastructure.

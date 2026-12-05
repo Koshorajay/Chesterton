@@ -1,6 +1,6 @@
 import { kvs, WhereConditions } from '@forge/kvs';
 import { createHash, randomUUID } from 'node:crypto';
-import type { FenceRecord } from '../engine/types';
+import type { FenceRecord, PersonRef } from '../engine/types';
 
 /*
  * Recorded rationale ("fence records"): what a person confirmed about why
@@ -35,10 +35,27 @@ function indexKeys(record: FenceRecord): string[] {
 }
 
 export async function saveRecord(input: Omit<FenceRecord, 'id' | 'recordedAt'>, now = new Date()): Promise<FenceRecord> {
-  const record: FenceRecord = { ...input, id: randomUUID(), recordedAt: now.toISOString() };
+  // Only the account ID is stored. Names are looked up from Jira when a record is shown,
+  // so Chesterton keeps no copy of anyone's name.
+  const recordedBy = input.recordedBy ? { accountId: input.recordedBy.accountId, displayName: '' } : undefined;
+  const record: FenceRecord = { ...input, ...(recordedBy ? { recordedBy } : {}), id: randomUUID(), recordedAt: now.toISOString() };
   await kvs.set(ID + record.id, record);
   await Promise.all(indexKeys(record).map((k) => kvs.set(k, record.id)));
-  return record;
+  return input.recordedBy ? { ...record, recordedBy: input.recordedBy } : record;
+}
+
+/** Fills in recorders' current names, looked up by account ID. Unknown accounts become "A teammate". */
+export async function nameRecords(
+  records: FenceRecord[],
+  lookup: (accountId: string) => Promise<PersonRef | null>,
+): Promise<FenceRecord[]> {
+  const ids = [...new Set(records.map((r) => r.recordedBy?.accountId).filter((id): id is string => Boolean(id)))];
+  const people = new Map(await Promise.all(ids.map(async (id) => [id, await lookup(id).catch(() => null)] as const)));
+  return records.map((r) => {
+    if (!r.recordedBy?.accountId) return r;
+    const person = people.get(r.recordedBy.accountId);
+    return { ...r, recordedBy: person ?? { accountId: r.recordedBy.accountId, displayName: 'A teammate' } };
+  });
 }
 
 export async function findRecords(query: { issueKeys: string[]; filePaths: string[]; symbols: string[] }): Promise<FenceRecord[]> {

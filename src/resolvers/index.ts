@@ -2,7 +2,7 @@ import { getAppContext } from '@forge/api';
 import Resolver from '@forge/resolver';
 import { runFenceCheck } from '../app/run';
 import { toView } from '../app/view';
-import { deleteRecord, listRecords, saveRecord } from '../data/fences';
+import { deleteRecord, listRecords, nameRecords, saveRecord } from '../data/fences';
 import { JiraClient } from '../data/jira';
 import { teamsOf, type GraphResult } from '../data/twg';
 import { finishDemo, getDemoState, removeDemo, seedDemo } from '../demo/seed';
@@ -178,7 +178,8 @@ resolver.define('removeDemo', async ({ context }) => {
 resolver.define('listFences', async ({ context }) => {
   try {
     requireAdmin(context);
-    return { records: await listRecords() };
+    const jira = new JiraClient('user');
+    return { records: await nameRecords(await listRecords(), (id) => jira.getUser(id)) };
   } catch (e) {
     return errorOf(e);
   }

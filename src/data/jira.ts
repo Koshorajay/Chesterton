@@ -145,6 +145,17 @@ export class JiraClient {
     return { accountId: String(me.accountId), displayName: String(me.displayName ?? 'You'), active: me.active !== false };
   }
 
+  /** A person's current name and status, or null when the account can't be read. */
+  async getUser(accountId: string): Promise<PersonRef | null> {
+    try {
+      const u = await this.request<any>(route`/rest/api/3/user?accountId=${accountId}`);
+      return toPerson(u);
+    } catch (e) {
+      if (e instanceof JiraError && (e.status === 404 || e.status === 403)) return null;
+      throw e;
+    }
+  }
+
   async getProject(key: string): Promise<{ key: string; issueTypes: { id: string; name: string; subtask: boolean; hierarchyLevel?: number }[] }> {
     const p = await this.request<any>(route`/rest/api/3/project/${key}`);
     return {
