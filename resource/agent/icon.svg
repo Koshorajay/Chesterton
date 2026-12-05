@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Chesterton">
+  <rect width="64" height="64" rx="14" fill="#1E2A3A"/>
+  <path d="M6 50 H58" stroke="#3B4B60" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#F2C14E">
+    <path d="M10 22 L15 15 L20 22 V50 H10 Z"/>
+    <path d="M22 22 L27 15 L32 22 V50 H22 Z"/>
+    <path d="M34 22 L39 15 L44 22 V50 H34 Z"/>
+    <path d="M46 22 L51 15 L56 22 V50 H46 Z"/>
+  </g>
+  <g fill="#C8962E">
+    <rect x="7" y="27" width="52" height="5" rx="1.5"/>
+    <rect x="7" y="40" width="52" height="5" rx="1.5"/>
+  </g>
+  <circle cx="51" cy="13" r="6" fill="#E5484D" stroke="#1E2A3A" stroke-width="2"/>
+  <path d="M51 9.5 V13.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="51" cy="16.2" r="1.1" fill="#FFFFFF"/>
+</svg>

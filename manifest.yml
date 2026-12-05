@@ -1,0 +1,200 @@
+modules:
+  rovo:agent:
+    - key: chesterton-agent
+      name: Chesterton
+      description: Tells you why code, config or a process exists, from Jira history
+        and the Teamwork Graph, before anyone removes it.
+      icon: resource:agent-resource;icon.svg
+      prompt: resource:agent-resource;prompt.txt
+      conversationStarters:
+        - Why does this code exist? I'll paste the git blame.
+        - Is it safe to do what this work item proposes?
+        - Record why this code has to stay
+      followUpPrompt: Offer to record the rationale once a person confirms why the code exists.
+      actions:
+        - why-does-this-exist
+        - fence-report-for-issue
+        - record-fence
+
+  rovo:mcp:
+    - key: chesterton-mcp
+      name: Chesterton
+      tools:
+        - why-does-this-exist
+        - fence-report-for-issue
+        - record-fence
+
+  action:
+    - key: why-does-this-exist
+      name: Why does this exist
+      function: why-exists-fn
+      actionVerb: GET
+      description: "Explains why code exists before it is removed. Pass git blame or
+        git log output as commits, plus the file or function. Returns
+        LOAD-BEARING, ASK FIRST, PROBABLY SAFE or UNKNOWN with the Jira history,
+        Teamwork Graph details and the person to ask."
+      inputs:
+        commits:
+          title: Commits
+          type: string
+          required: false
+          description: "git blame --porcelain output, git log lines ('<sha> <subject>'),
+            or commit SHAs. Subjects matter because they usually carry the Jira
+            key."
+        filePath:
+          title: File path
+          type: string
+          required: false
+          description: "Path of the file being changed, for example
+            src/webhooks/handlePaymentEvent.ts"
+        symbol:
+          title: Symbol
+          type: string
+          required: false
+          description: "Function, class or variable being changed, for example
+            handlePaymentEvent"
+        issueKeys:
+          title: Work item keys
+          type: string
+          required: false
+          description: "Jira work item keys related to the code, comma separated, for
+            example PAY-12, PAY-15"
+        question:
+          title: Question
+          type: string
+          required: false
+          description: "Optional question or code snippet in the user's words"
+
+    - key: fence-report-for-issue
+      name: Fence report for a work item
+      function: issue-report-fn
+      actionVerb: GET
+      description: "Checks whether it is safe to do what a Jira work item proposes,
+        such as removing or rewriting code. Returns a verdict with the history
+        behind it and the person to ask. Uses the current work item when
+        issueKey is empty."
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: "The work item to check, for example PAY-42. Leave empty to use the
+            current work item."
+
+    - key: record-fence
+      name: Record why it exists
+      function: record-fence-fn
+      actionVerb: CREATE
+      description: "Records why something exists, or that it can go, so Chesterton
+        tells the next person or agent who asks. Use it after a person confirms
+        the reason. Needs a verdict and a one-sentence rationale."
+      inputs:
+        verdict:
+          title: Verdict
+          type: string
+          required: true
+          description: "load-bearing if it must stay, probably-safe if it can be removed"
+        rationale:
+          title: Rationale
+          type: string
+          required: true
+          description: "Why it exists or why it can go, in a sentence or two"
+        issueKeys:
+          title: Work item keys
+          type: string
+          required: false
+          description: "Work items to attach the record to, comma separated. Defaults to
+            the current work item."
+        filePath:
+          title: File path
+          type: string
+          required: false
+          description: "File the record is about"
+        symbol:
+          title: Symbol
+          type: string
+          required: false
+          description: "Function, class or variable the record is about"
+        commits:
+          title: Commits
+          type: string
+          required: false
+          description: "Commit SHAs the record is about"
+        commentOnIssue:
+          title: Comment on the work item
+          type: boolean
+          required: false
+          description: "Also add the rationale as a comment on the first work item"
+
+  jira:issuePanel:
+    - key: chesterton-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Chesterton
+      icon: resource:agent-resource;icon.svg
+
+  jira:adminPage:
+    - key: chesterton-admin
+      resource: admin
+      resolver:
+        function: resolver
+      render: native
+      title: Chesterton
+    - key: chesterton-get-started
+      resource: admin
+      resolver:
+        function: resolver
+      render: native
+      title: Get started with Chesterton
+      useAsGetStarted: true
+
+  trigger:
+    - key: fence-check-trigger
+      function: fence-check-fn
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: why-exists-fn
+      handler: index.whyExists
+    - key: issue-report-fn
+      handler: index.fenceReportForIssue
+    - key: record-fence-fn
+      handler: index.recordFence
+    - key: fence-check-fn
+      handler: index.onIssueUpdated
+
+resources:
+  - key: panel
+    path: src/frontend/panel.tsx
+  - key: admin
+    path: src/frontend/admin.tsx
+  - key: agent-resource
+    path: resource/agent
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+    - read:graph:commit:external
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
+    - read:graph:goal:atlassian
+
+app:
+  id: ari:cloud:ecosystem::app/d7b998fc-7d12-48a8-b998-5f67a3d75af5
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
