@@ -193,7 +193,7 @@ permissions:
     - read:graph:goal:atlassian
 
 app:
-  id: ari:cloud:ecosystem::app/d7b998fc-7d12-48a8-b998-5f67a3d75af5
+  id: ari:cloud:ecosystem::app/c63510c5-bd77-4d5d-863e-3f729eb67f4c
   runtime:
     name: nodejs24.x
     memoryMB: 256
