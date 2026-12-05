@@ -6,7 +6,7 @@
 
 **Category:** Apps for Software Teams
 
-**Bonus prizes:** Best Agents (Rovo/assignable agents) · Best app with Atlassian MCP · Best apps with Teamwork Graph integration · Best Marketplace published app *(only if the listing is submitted: add the link or review ticket)*
+**Bonus prizes:** Best Agents (Rovo/assignable agents) · Best app with Atlassian MCP · Best apps with Teamwork Graph integration · Best Marketplace published app *(listing submitted on 5 December 2026: review ticket ECOHELP-193662)*
 
 ---
 
@@ -84,4 +84,5 @@ Atlassian Forge · Rovo agents and actions · Rovo MCP · Teamwork Graph API · 
 
 **Installation link:** _add the production distribution link_
 **Video:** _add the YouTube link_
-**Repository:** _add the link_
+**Repository:** https://github.com/Koshorajay/Chesterton
+**Marketplace listing:** Chesterton for Jira, submitted for review on 5 December 2026: https://ecosystem.atlassian.net/browse/ECOHELP-193662
