@@ -44,7 +44,7 @@ Chesterton is a Forge app on Jira (UI Kit, Node 24 runtime, no external services
 - **Teamwork Graph API** (`requestTeamworkGraph`, as the user): `atlassianUserInTeams`, `jiraWorkItemLinkedExternalPullRequests`, `jiraWorkItemLinkedExternalDeployments`, `jiraWorkItemGoals`, plus an optional persisted Cypher query from commit to work item. Because the graph is in Preview, optional fields are chosen by introspection, so a new or missing field never breaks a query.
 - **`jira:issuePanel`, `jira:adminPage`, `trigger`** (issue updated) and **Forge storage** for recorded rationale.
 
-The engine is pure TypeScript with no Forge imports. It parses git output (porcelain blame, plain blame, log lines, JSON), walks two hops of Jira history, classifies each work item's role, scores it with readable rules, and renders markdown for agents and ADF for comments. 89 tests cover it, including property-based tests with fast-check and an end-to-end test. That test generates the demo repository, runs real `git blame`, and checks that Chesterton reaches LOAD-BEARING for the guard and PROBABLY SAFE for the stopgap.
+The engine is pure TypeScript with no Forge imports. It parses git output (porcelain blame, plain blame, log lines, JSON), walks two hops of Jira history, classifies each work item's role, scores it with readable rules, and renders markdown for agents and ADF for comments. 90 tests cover it, including property-based tests with fast-check and an end-to-end test. That test generates the demo repository, runs real `git blame`, and checks that Chesterton reaches LOAD-BEARING for the guard and PROBABLY SAFE for the stopgap.
 
 ## Challenges we ran into
 

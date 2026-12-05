@@ -143,3 +143,19 @@ describe('fence records', () => {
     expect(normalizePath('/src/a.ts')).toBe('src/a.ts');
   });
 });
+
+describe('recorded rationale stores no names', () => {
+  it('fills names in at read time from the account ID', async () => {
+    const { nameRecords } = await import('../src/data/fences');
+    const base = { id: '1', verdict: 'load-bearing' as const, rationale: 'x', issueKeys: [], commits: [], recordedAt: '2026-12-05' };
+    const named = await nameRecords(
+      [
+        { ...base, recordedBy: { accountId: 'acc-1', displayName: '' } },
+        { ...base, id: '2', recordedBy: { accountId: 'gone', displayName: '' } },
+        { ...base, id: '3' },
+      ],
+      async (id) => (id === 'acc-1' ? { accountId: 'acc-1', displayName: 'Priya', active: true } : null),
+    );
+    expect(named.map((r) => r.recordedBy?.displayName)).toEqual(['Priya', 'A teammate', undefined]);
+  });
+});

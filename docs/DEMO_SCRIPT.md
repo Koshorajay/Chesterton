@@ -50,7 +50,7 @@ Title card: **Chesterton: don't take a fence down until you know why it was put 
 
 > No Rovo? A label works, and so does Jira Automation.
 
-**3:35–4:20 · Under the hood.** Show the diagram from the README, then a flash of `npm test` (89 passed).
+**3:35–4:20 · Under the hood.** Show the diagram from the README, then a flash of `npm test` (90 passed).
 
 > Chesterton follows commits to Jira work items, two hops along links and mentions. It classifies incidents, decisions, reverts and workarounds, and scores them with rules you can read in the README. The Teamwork Graph adds where people are now and the pull requests and goals behind a change, always as the person asking. It's one set of Rovo actions: the Rovo agent uses them, the MCP server exposes them, and any other agent can call them. It runs entirely on Atlassian, so no data leaves.
 
