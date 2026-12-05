@@ -40,8 +40,9 @@ const VERDICT_ADVICE: Record<Verdict, string> = {
 
 /** Markdown for Rovo chat and MCP clients. Reads well as plain text too. */
 export function renderMarkdown(report: FenceReport, baseUrl?: string): string {
-  const keyLink = (key: string) => (baseUrl ? `[${key}](${browseUrl(baseUrl, key)})` : key);
-  const linkKeys = (s: string) => s.replace(/\b([A-Z][A-Z0-9_]{1,19}-[1-9][0-9]*)\b/g, (k) => keyLink(k));
+  const linkable = linkableKeys(report);
+  const keyLink = (key: string) => (baseUrl && linkable.has(key) ? `[${key}](${browseUrl(baseUrl, key)})` : key);
+  const linkKeys = (s: string) => s.replace(KEY_PATTERN, (k) => keyLink(k));
   const lines: string[] = [];
 
   lines.push(`**Chesterton verdict: ${VERDICT_LABEL[report.verdict]}** (${report.confidence} confidence)`);
@@ -101,13 +102,14 @@ export function renderAdf(report: FenceReport, options: AdfOptions = {}): AdfDoc
   const restricted = new Set(
     options.omitRestricted ? report.evidence.filter((e) => e.issue.restricted).map((e) => e.issue.key) : [],
   );
-  const mentionsRestricted = (s: string) => [...restricted].some((k) => s.includes(k));
+  const mentionsRestricted = (s: string) => keysIn(s).some((k) => restricted.has(k));
+  const linkable = linkableKeys(report);
   const keyInline = (key: string): Inline =>
-    options.baseUrl ? link(key, browseUrl(options.baseUrl, key)) : text(key);
+    options.baseUrl && linkable.has(key) ? link(key, browseUrl(options.baseUrl, key)) : text(key);
   const withKeys = (s: string): Inline[] => {
     const parts: Inline[] = [];
     let last = 0;
-    for (const m of s.matchAll(/\b([A-Z][A-Z0-9_]{1,19}-[1-9][0-9]*)\b/g)) {
+    for (const m of s.matchAll(KEY_PATTERN)) {
       if (m.index! > last) parts.push(text(s.slice(last, m.index)));
       parts.push(keyInline(m[1]));
       last = m.index! + m[1].length;
@@ -189,6 +191,25 @@ function graphSummary(report: FenceReport): string[] {
 
 function roleList(e: Evidence): string {
   return e.roles.map((r) => `[${ROLE_LABEL[r]}]`).join('');
+}
+
+const KEY_PATTERN = /\b([A-Z][A-Z0-9_]{1,19}-[1-9][0-9]*)\b/g;
+
+function keysIn(s: string): string[] {
+  return [...s.matchAll(KEY_PATTERN)].map((m) => m[1]);
+}
+
+/**
+ * Keys that are real work items: the ones Chesterton read. Text such as
+ * "ADR-9" or "SEV-1" in a summary looks like a key but isn't one, and a link
+ * to it would be a 404.
+ */
+export function linkableKeys(report: FenceReport): Set<string> {
+  return new Set([
+    ...report.evidence.map((e) => e.issue.key),
+    ...(report.subject.originIssueKey ? [report.subject.originIssueKey] : []),
+    ...report.records.flatMap((r) => r.issueKeys),
+  ]);
 }
 
 export function browseUrl(baseUrl: string, key: string): string {

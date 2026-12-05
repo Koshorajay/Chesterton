@@ -76,3 +76,25 @@ describe('adf helpers', () => {
     expect(adfToText(adf)).toBe('First line\nsecond line\nNext paragraph');
   });
 });
+
+describe('links', () => {
+  it('links only work items Chesterton read, not key-shaped text like ADR-9', async () => {
+    const report = await keepReport();
+    const md = renderMarkdown(report, BASE_URL);
+    expect(md).toContain('ADR-9');
+    expect(md).not.toContain(`${BASE_URL}/browse/ADR-9`);
+    expect(md).toContain(`[${keys.decision}](${BASE_URL}/browse/${keys.decision})`);
+    const adf = JSON.stringify(renderAdf(report, { baseUrl: BASE_URL }));
+    expect(adf).not.toContain('/browse/ADR-9');
+    expect(adf).toContain(`/browse/${keys.decision}`);
+  });
+
+  it('a restricted PAY-1 does not hide lines that only mention PAY-10', async () => {
+    const issues = buildDemoIssues();
+    issues.get(keys.incident)!.restricted = true;
+    const report = await keepReport(issues);
+    report.reasons.push('Unrelated note about PAY-10');
+    const adf = renderAdf(report, { baseUrl: BASE_URL, omitRestricted: true });
+    expect(adfToText(adf)).toContain('PAY-10');
+  });
+});
